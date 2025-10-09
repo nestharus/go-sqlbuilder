@@ -73,6 +73,14 @@ func (ctb *CreateTableBuilder) CreateTempTable(table string) *CreateTableBuilder
 	return ctb
 }
 
+// CreateOrReplaceTable sets the table name and changes the verb of ctb to CREATE OR REPLACE TABLE.
+func (ctb *CreateTableBuilder) CreateOrReplaceTable(table string) *CreateTableBuilder {
+	ctb.verb = "CREATE OR REPLACE TABLE"
+	ctb.table = Escape(table)
+	ctb.marker = createTableMarkerAfterCreate
+	return ctb
+}
+
 // IfNotExists adds IF NOT EXISTS before table name in CREATE TABLE.
 func (ctb *CreateTableBuilder) IfNotExists() *CreateTableBuilder {
 	ctb.ifNotExists = true
