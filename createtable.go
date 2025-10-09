@@ -41,6 +41,7 @@ func (ctb *CreateTableBuilder) Clone() *CreateTableBuilder {
 type CreateTableBuilder struct {
 	verb        string
 	ifNotExists bool
+	orReplace   bool
 	table       string
 	defs        [][]string
 	options     [][]string
@@ -68,6 +69,14 @@ func (ctb *CreateTableBuilder) CreateTable(table string) *CreateTableBuilder {
 // CreateTempTable sets the table name and changes the verb of ctb to CREATE TEMPORARY TABLE.
 func (ctb *CreateTableBuilder) CreateTempTable(table string) *CreateTableBuilder {
 	ctb.verb = "CREATE TEMPORARY TABLE"
+	ctb.table = Escape(table)
+	ctb.marker = createTableMarkerAfterCreate
+	return ctb
+}
+
+// CreateOrReplaceTable sets the table name and changes the verb of ctb to CREATE OR REPLACE TABLE.
+func (ctb *CreateTableBuilder) CreateOrReplaceTable(table string) *CreateTableBuilder {
+	ctb.verb = "CREATE OR REPLACE TABLE"
 	ctb.table = Escape(table)
 	ctb.marker = createTableMarkerAfterCreate
 	return ctb
