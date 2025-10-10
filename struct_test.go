@@ -33,6 +33,15 @@ func TestStructSelectFrom(t *testing.T) {
 	a.Equal(args, nil)
 }
 
+func TestStructSelectFromQuery(t *testing.T) {
+	a := assert.New(t)
+	sb := userForTest.SelectFromQuery(Select().From("user").Where("user.id = 123"), "user")
+	sql, args := sb.Build()
+
+	a.Equal(sql, "SELECT user.id, user.Name, user.status, user.created_at FROM user WHERE user.id = 123")
+	a.Equal(args, nil)
+}
+
 func TestStructSelectFromForTag(t *testing.T) {
 	a := assert.New(t)
 	sb := userForTest.SelectFromForTag("user", "important")

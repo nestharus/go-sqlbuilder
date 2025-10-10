@@ -282,6 +282,12 @@ func (s *Struct) SelectFrom(table string) *SelectBuilder {
 	return s.selectFromWithTags(table, s.withTags, s.withoutTags)
 }
 
+// SelectFromQuery uses the given `SelectBuilder` as the base query.
+// By default, all exported fields of the s are listed as columns in SELECT.
+func (s *Struct) SelectFromQuery(query *SelectBuilder, table string) *SelectBuilder {
+	return s.selectFromQueryWithTags(query, table, s.withTags, s.withoutTags)
+}
+
 // SelectFromForTag creates a new `SelectBuilder` with table name for a specified tag.
 // By default, all fields of the s tagged with tag are listed as columns in SELECT.
 //
@@ -294,15 +300,19 @@ func (s *Struct) SelectFromForTag(table string, tag string) (sb *SelectBuilder) 
 }
 
 func (s *Struct) selectFromWithTags(table string, with, without []string) (sb *SelectBuilder) {
-	sfs := s.structFieldsParser()
-	tagged := sfs.FilterTags(with, without)
-
 	sb = s.Flavor.NewSelectBuilder()
 	sb.From(table)
 
+	return s.selectFromQueryWithTags(sb, table, with, without)
+}
+
+func (s *Struct) selectFromQueryWithTags(sb *SelectBuilder, table string, with, without []string) *SelectBuilder {
+	sfs := s.structFieldsParser()
+	tagged := sfs.FilterTags(with, without)
+
 	if tagged == nil {
 		sb.Select("*")
-		return
+		return sb
 	}
 
 	buf := newStringBuilder()
