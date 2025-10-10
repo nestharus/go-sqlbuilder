@@ -29,10 +29,11 @@ type JoinOption string
 
 // Join options.
 const (
-	ArrayJoin      JoinOption = "ARRAY JOIN"
+	ArrayJoin      JoinOption = "ARRAY"
 	FullJoin       JoinOption = "FULL"
 	FullOuterJoin  JoinOption = "FULL OUTER"
 	InnerJoin      JoinOption = "INNER"
+	LeftArrayJoin  JoinOption = "LEFT ARRAY"
 	LeftJoin       JoinOption = "LEFT"
 	LeftOuterJoin  JoinOption = "LEFT OUTER"
 	RightJoin      JoinOption = "RIGHT"
