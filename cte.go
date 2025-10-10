@@ -87,7 +87,7 @@ func (cteb *CTEBuilder) WithRecursive(queries ...*CTEQueryBuilder) *CTEBuilder {
 // Select creates a new SelectBuilder to build a SELECT statement using this CTE.
 func (cteb *CTEBuilder) Select(col ...string) *SelectBuilder {
 	sb := cteb.args.Flavor.NewSelectBuilder()
-	return sb.With(cteb).Select(col...)
+	return sb.withCTEBuilder(cteb).Select(col...)
 }
 
 // DeleteFrom creates a new DeleteBuilder to build a DELETE statement using this CTE.

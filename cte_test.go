@@ -57,13 +57,10 @@ func ExampleCTEBuilder() {
 	usersBuilder.Where(
 		usersBuilder.GreaterEqualThan("level", 10),
 	)
-	cteb := With(
-		CTETable("valid_users").As(usersBuilder),
-	)
-	fmt.Println(cteb)
 
-	sb := Select("valid_users.id", "valid_users.name", "orders.id").
-		From("users").With(cteb).
+	sb := With(CTETable("valid_users").As(usersBuilder)).
+		Select("valid_users.id", "valid_users.name", "orders.id").
+		From("users").
 		Join("orders", "users.id = orders.user_id")
 	sb.Where(
 		sb.LessEqualThan("orders.price", 200),
@@ -76,7 +73,6 @@ func ExampleCTEBuilder() {
 	fmt.Println(sb.TableNames())
 
 	// Output:
-	// WITH valid_users AS (SELECT id, name, level FROM users WHERE level >= ?)
 	// WITH valid_users AS (SELECT id, name, level FROM users WHERE level >= ?) SELECT valid_users.id, valid_users.name, orders.id FROM users, valid_users JOIN orders ON users.id = orders.user_id WHERE orders.price <= ? AND valid_users.level < orders.min_level ORDER BY orders.price DESC
 	// [10 200]
 	// [users valid_users]
@@ -234,15 +230,13 @@ func TestCTEQueryBuilderGetFlavor(t *testing.T) {
 
 func TestCTEBuildClone(t *testing.T) {
 	a := assert.New(t)
-	cteb := With(
-		CTETable("users", "id", "name").As(
-			Select("id", "name").From("users").Where("name IS NOT NULL"),
-		),
+	cte := CTETable("users", "id", "name").As(
+		Select("id", "name").From("users").Where("name IS NOT NULL"),
 	)
-	ctebClone := cteb.Clone()
-	a.Equal(cteb.String(), ctebClone.String())
+	ctebClone := cte.Clone()
+	a.Equal(cte.String(), ctebClone.String())
 
-	sb := Select("users.id", "users.name", "orders.id").From("users").With(cteb)
+	sb := Select("users.id", "users.name", "orders.id").From("users").With(cte)
 	sbClone := sb.Clone()
 	a.Equal(sb.String(), sbClone.String())
 

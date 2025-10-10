@@ -139,11 +139,22 @@ func (sb *SelectBuilder) TableNames() []string {
 	return tableNames
 }
 
-// With sets WITH clause (the Common Table Expression) before SELECT.
-func (sb *SelectBuilder) With(builder *CTEBuilder) *SelectBuilder {
+func (sb *SelectBuilder) withCTEBuilder(cteBuilder *CTEBuilder) *SelectBuilder {
 	sb.marker = selectMarkerAfterWith
-	sb.cteBuilderVar = sb.Var(builder)
-	sb.cteBuilder = builder
+	sb.cteBuilderVar = sb.Var(cteBuilder)
+	sb.cteBuilder = cteBuilder
+	return sb
+}
+
+// With sets WITH clause (the Common Table Expression) before SELECT.
+func (sb *SelectBuilder) With(ctes ...*CTEQueryBuilder) *SelectBuilder {
+	sb.marker = selectMarkerAfterWith
+
+	if sb.cteBuilder == nil {
+		sb.withCTEBuilder(newCTEBuilder())
+	}
+
+	sb.cteBuilder.With(ctes...)
 	return sb
 }
 
