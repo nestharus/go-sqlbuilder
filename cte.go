@@ -64,7 +64,7 @@ type CTEBuilder struct {
 
 var _ Builder = new(CTEBuilder)
 
-// With sets the CTE name and columns.
+// With adds the CTE queries to the CTE builder.
 func (cteb *CTEBuilder) With(queries ...*CTEQueryBuilder) *CTEBuilder {
 	queryBuilderVars := make([]string, 0, len(queries))
 
@@ -72,8 +72,8 @@ func (cteb *CTEBuilder) With(queries ...*CTEQueryBuilder) *CTEBuilder {
 		queryBuilderVars = append(queryBuilderVars, cteb.args.Add(query))
 	}
 
-	cteb.queries = append([]*CTEQueryBuilder(nil), queries...)
-	cteb.queryBuilderVars = queryBuilderVars
+	cteb.queries = append(cteb.queries, queries...)
+	cteb.queryBuilderVars = append(cteb.queryBuilderVars, queryBuilderVars...)
 	cteb.marker = cteMarkerAfterWith
 	return cteb
 }

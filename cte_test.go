@@ -144,6 +144,44 @@ func TestCTEBuilder(t *testing.T) {
 	a.Equal(sql, "/* table init */ t (a, b) /* after table */ AS (SELECT a, b FROM t) /* after table as */")
 }
 
+func TestMultipleCTEBuilder(t *testing.T) {
+	a := assert.New(t)
+	cteb := newCTEBuilder()
+	ctetb1 := newCTEQueryBuilder()
+	ctetb2 := newCTEQueryBuilder()
+	cteb.SQL("/* init */")
+	cteb.With(ctetb1)
+	cteb.SQL("/* after with */")
+
+	cteb.With(ctetb2)
+
+	ctetb1.SQL("/* table 1 init */")
+	ctetb1.Table("t1", "a", "b")
+	ctetb1.SQL("/* after table 1 */")
+
+	ctetb1.As(Select("a", "b").From("t1"))
+	ctetb1.SQL("/* after table 1 as */")
+
+	ctetb2.SQL("/* table 2 init */")
+	ctetb2.Table("t2", "c", "d")
+	ctetb2.SQL("/* after table 2 */")
+
+	ctetb2.As(Select("c", "d").From("t2"))
+	ctetb2.SQL("/* after table 2 as */")
+
+	a.Equal(cteb.TableNames(), []string{ctetb1.TableName(), ctetb2.TableName()})
+
+	sql, args := cteb.Build()
+	a.Equal(sql, "/* init */ WITH /* table 1 init */ t1 (a, b) /* after table 1 */ AS (SELECT a, b FROM t1) /* after table 1 as */, /* table 2 init */ t2 (c, d) /* after table 2 */ AS (SELECT c, d FROM t2) /* after table 2 as */ /* after with */")
+	a.Assert(args == nil)
+
+	sql = ctetb1.String()
+	a.Equal(sql, "/* table 1 init */ t1 (a, b) /* after table 1 */ AS (SELECT a, b FROM t1) /* after table 1 as */")
+
+	sql = ctetb2.String()
+	a.Equal(sql, "/* table 2 init */ t2 (c, d) /* after table 2 */ AS (SELECT c, d FROM t2) /* after table 2 as */")
+}
+
 func TestRecursiveCTEBuilder(t *testing.T) {
 	a := assert.New(t)
 	cteb := newCTEBuilder()
