@@ -152,3 +152,20 @@ func TestArgsValue(t *testing.T) {
 	a.Equal(nil, args.Value(argInvalid))
 	a.Equal(v1, args.Value(argLooselyTyped))
 }
+
+func TestNamedArgsWithIndexBase(t *testing.T) {
+	args := &Args{Flavor: MySQL, indexBase: 256}
+	first := args.Add(Named("label", "first"))
+	second := args.Add(Named("label", "second"))
+	_, values := args.Compile(first + ", " + second)
+	if len(values) != 2 || values[0] != "first" || values[1] != "first" {
+		t.Fatalf("unexpected named values: %v", values)
+	}
+
+	sqlArgs := &Args{Flavor: SQLServer, indexBase: 256}
+	placeholder := sqlArgs.Add(sql.Named("label", "first"))
+	_, values = sqlArgs.Compile(placeholder)
+	if len(values) != 1 || values[0] != sql.Named("label", "first") {
+		t.Fatalf("unexpected SQL named values: %v", values)
+	}
+}
