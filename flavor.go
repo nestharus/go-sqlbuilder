@@ -6,6 +6,7 @@ package sqlbuilder
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 // Supported flavors.
@@ -167,12 +168,14 @@ func (f Flavor) NewCTEQueryBuilder() *CTEQueryBuilder {
 //   - For PostgreSQL, SQL Server and SQLite, use double quote (") to quote name.
 func (f Flavor) Quote(name string) string {
 	switch f {
-	case MySQL, ClickHouse, Doris:
-		return fmt.Sprintf("`%s`", name)
+	case MySQL, Doris:
+		return "`" + strings.ReplaceAll(name, "`", "``") + "`"
+	case ClickHouse:
+		return "`" + strings.NewReplacer("\\", "\\\\", "`", "\\`").Replace(name) + "`"
 	case PostgreSQL, SQLServer, SQLite, Presto, Oracle, Informix:
-		return fmt.Sprintf(`"%s"`, name)
+		return `"` + strings.ReplaceAll(name, `"`, `""`) + `"`
 	case CQL:
-		return fmt.Sprintf("'%s'", name)
+		return "'" + strings.ReplaceAll(name, "'", "''") + "'"
 	}
 
 	return name
